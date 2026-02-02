@@ -1,0 +1,73 @@
+# OpenClaw Security Development Container
+# Combines: OpenClaw source, Codex CLI, Security Systems, MCP Bridge
+
+FROM node:22-slim
+
+# Prevent interactive prompts during build
+ENV DEBIAN_FRONTEND=noninteractive
+ENV NODE_ENV=development
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    python3.11 \
+    python3-pip \
+    python3.11-venv \
+    git \
+    curl \
+    ca-certificates \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install uv (modern Python package manager)
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:${PATH}"
+
+# Install pnpm (for OpenClaw)
+RUN npm install -g pnpm
+
+# Install Codex CLI globally
+RUN npm install -g @openai/codex
+
+# Install codex-bridge MCP server
+RUN pip install codex-bridge
+
+# Set up working directories
+WORKDIR /workspace
+
+# Clone OpenClaw source code
+RUN git clone https://github.com/openclaw/openclaw.git /workspace/openclaw
+
+# Install OpenClaw dependencies
+WORKDIR /workspace/openclaw
+RUN pnpm install
+RUN pnpm ui:build
+
+# Copy security repo (will be mounted at runtime, but copy for reference)
+COPY . /workspace/security
+
+# Install security systems
+WORKDIR /workspace/security
+RUN chmod +x install.sh && ./install.sh || echo "Some systems may need manual install"
+
+# Set up Codex configuration directory
+RUN mkdir -p /root/.codex
+
+# Create Codex config with MCP server enabled
+RUN cat > /root/.codex/config.toml << 'EOF'
+[mcp_servers.codex_bridge]
+command = "uvx"
+args = ["codex-bridge"]
+enabled = true
+
+[mcp_servers.security_tools]
+command = "python"
+args = ["/workspace/security/mcp-server.py"]
+enabled = true
+cwd = "/workspace/security"
+EOF
+
+# Expose ports for OpenClaw Gateway
+EXPOSE 18789
+
+# Default command: start MCP server and OpenClaw
+CMD ["bash", "-c", "echo 'Container ready. Run: codex-bridge to start MCP server' && bash"]

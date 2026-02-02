@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  # OpenClaw Security Development Container
+  openclaw-security-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.codex
+    container_name: openclaw-security-dev
+    volumes:
+      # Mount security repo for live development
+      - .:/workspace/security:rw
+      # Persist OpenClaw config
+      - openclaw-config:/workspace/openclaw-config
+      # Persist Codex config
+      - codex-config:/root/.codex
+    ports:
+      # OpenClaw Gateway
+      - "18789:18789"
+      # MCP server (if exposing via HTTP)
+      - "3000:3000"
+    environment:
+      # OpenAI API key for Codex
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      # Optional: Fireworks, Anthropic keys for testing
+      - FIREWORKS_API_KEY=${FIREWORKS_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    working_dir: /workspace
+    command: bash -c "
+      echo '🔒 OpenClaw Security Dev Container' &&
+      echo '================================' &&
+      echo '' &&
+      echo 'Available commands:' &&
+      echo '  codex              - Start Codex CLI' &&
+      echo '  codex-bridge       - Start MCP bridge server' &&
+      echo '  python mcp-server.py - Start security MCP server' &&
+      echo '  cd /workspace/openclaw && pnpm gateway:watch - Run OpenClaw gateway' &&
+      echo '' &&
+      echo 'Security systems in /workspace/security/systems/' &&
+      echo '' &&
+      bash
+    "
+    stdin_open: true
+    tty: true
+    networks:
+      - openclaw-security-net
+
+  # Optional: Redis for session storage (if needed)
+  redis:
+    image: redis:7-alpine
+    container_name: openclaw-redis
+    volumes:
+      - redis-data:/data
+    networks:
+      - openclaw-security-net
+    profiles:
+      - with-redis
+
+volumes:
+  openclaw-config:
+  codex-config:
+  redis-data:
+
+networks:
+  openclaw-security-net:
+    driver: bridge
