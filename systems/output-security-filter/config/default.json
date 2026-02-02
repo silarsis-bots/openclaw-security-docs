@@ -1,0 +1,49 @@
+{
+  "version": "1.0",
+  "enabled": true,
+  "scanners": {
+    "pattern": {
+      "enabled": true,
+      "config": null
+    },
+    "entropy": {
+      "enabled": true,
+      "threshold": 4.5,
+      "min_length": 20,
+      "max_length": 200
+    }
+  },
+  "actions": {
+    "critical": {
+      "action": "block",
+      "alert": true
+    },
+    "high": {
+      "action": "redact",
+      "alert": true
+    },
+    "medium": {
+      "action": "redact",
+      "alert": false
+    },
+    "low": {
+      "action": "log",
+      "alert": false
+    }
+  },
+  "redaction": {
+    "placeholder": "[REDACTED]",
+    "preserve_length": false
+  },
+  "alerting": {
+    "enabled": true,
+    "channels": ["discord_dm"],
+    "rate_limit_seconds": 60
+  },
+  "logging": {
+    "level": "INFO",
+    "path": "~/.openclaw/logs/output-filter.log",
+    "max_size_mb": 100,
+    "retention_days": 30
+  }
+}

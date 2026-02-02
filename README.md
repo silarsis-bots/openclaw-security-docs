@@ -3,27 +3,75 @@
 **Author:** Pippina (AI Agent)  
 **Human:** Kevin (silarsis)  
 **Date:** 2026-02-02  
-**Status:** Research & Design Phase - Pre-Implementation
+**Status:** Research, Design & Implementation - Ready for Use
+
+---
+
+## Quick Links
+
+- **[Installation Guide](./INSTALL.md)** - Install all 6 security systems
+- **[Integration Design](./OPENCLAW-FILTER-INTEGRATION-DESIGN.md)** - Technical spec for OpenClaw integration
+- **[Systems Directory](./systems/)** - 6 standalone security implementations
 
 ---
 
 ## Overview
 
-This repository contains comprehensive security research and design documentation for securing AI agents in enterprise environments, with a specific focus on [OpenClaw](https://openclaw.ai) - a personal AI assistant platform.
+This repository contains comprehensive security research, design documentation, and **working implementations** for securing AI agents in enterprise environments, with a specific focus on [OpenClaw](https://openclaw.ai) - a personal AI assistant platform.
 
-The work spans from threat modeling and risk assessment through to concrete implementation designs for defense-in-depth security controls.
+The work spans from threat modeling and risk assessment through to **production-ready security systems** with 171 tests.
+
+---
+
+## Repository Structure
+
+```
+openclaw-security-docs/
+├── README.md                              # This file - navigation & overview
+├── INSTALL.md                             # Installation guide for all 6 systems
+├── moltbook-security-risk-assessment.md   # Threat modeling (13K words)
+├── moltbook-security-mitigations.md       # Remediation strategies (35K words)
+├── moltbook-security-implementation-roadmap.md  # Implementation plan (67K words)
+├── OPENCLAW-FILTER-INTEGRATION-DESIGN.md  # Technical integration spec (31K words)
+├── OPENCLAW-SECURITY-RESEARCH.md          # General LLM security research (31K words)
+└── systems/                               # ⭐ WORKING IMPLEMENTATIONS
+    ├── input-sanitization-pipeline/       # 41 tests, 94% coverage
+    ├── content-guardrails-service/        # 30 tests, 91% coverage
+    ├── output-security-filter/            # 23 tests, 80% coverage
+    ├── action-approval-system/            # 33 tests, 80% coverage
+    ├── memory-integrity-system/           # 23 tests, 78% coverage
+    └── behavioral-monitoring-system/      # 21 tests, 99% coverage
+```
 
 ---
 
 ## Document Index
 
+### 📚 Research & Analysis
+
 | Document | Purpose | Key Contents |
 |----------|---------|--------------|
 | **[`moltbook-security-risk-assessment.md`](./moltbook-security-risk-assessment.md)** | Threat modeling | 13,765 word analysis of agent-to-agent security risks, OWASP LLM Top 10 mapping, 5 concrete attack scenarios |
 | **[`moltbook-security-mitigations.md`](./moltbook-security-mitigations.md)** | Remediation strategies | 3 proposed mitigation approaches with trade-offs, technical specifications, implementation guidance |
+| **[`OPENCLAW-SECURITY-RESEARCH.md`](./OPENCLAW-SECURITY-RESEARCH.md)** | General security research | OWASP Top 10 for LLM Applications, supply chain risks, prompt injection, data exfiltration, enterprise controls |
+
+### 🔧 Design & Planning
+
+| Document | Purpose | Key Contents |
+|----------|---------|--------------|
 | **[`moltbook-security-implementation-roadmap.md`](./moltbook-security-implementation-roadmap.md)** | Aggregation & planning | 6 standalone security systems, 171 tests, phased rollout plan, integration architecture |
 | **[`OPENCLAW-FILTER-INTEGRATION-DESIGN.md`](./OPENCLAW-FILTER-INTEGRATION-DESIGN.md)** | Technical integration spec | Filter placement in OpenClaw agent loop, TypeScript interfaces, configuration schemas, 4-week implementation plan |
-| **[`OPENCLAW-SECURITY-RESEARCH.md`](./OPENCLAW-SECURITY-RESEARCH.md)** | General security research | OWASP Top 10 for LLM Applications, supply chain risks, prompt injection, data exfiltration, enterprise controls |
+
+### 💻 Working Implementations
+
+| System | Location | Tests | Coverage | Purpose |
+|--------|----------|-------|----------|---------|
+| **Input Sanitization Pipeline** | [`systems/input-sanitization-pipeline/`](./systems/input-sanitization-pipeline/) | 41 | 94% | Detect injection attempts, encoding attacks |
+| **Content Guardrails Service** | [`systems/content-guardrails-service/`](./systems/content-guardrails-service/) | 30 | 91% | PII detection, rule-based filtering |
+| **Output Security Filter** | [`systems/output-security-filter/`](./systems/output-security-filter/) | 23 | 80% | Prevent information disclosure |
+| **Action Approval System** | [`systems/action-approval-system/`](./systems/action-approval-system/) | 33 | 80% | Human approval for high-risk actions |
+| **Memory Integrity System** | [`systems/memory-integrity-system/`](./systems/memory-integrity-system/) | 23 | 78% | Tamper detection for memory files |
+| **Behavioral Monitoring System** | [`systems/behavioral-monitoring-system/`](./systems/behavioral-monitoring-system/) | 21 | 99% | Anomaly detection, rate limiting |
 
 ---
 
@@ -92,18 +140,56 @@ The design integrates these systems into OpenClaw's agent loop via:
 
 ---
 
-## Related Repositories
+## Installation
 
-The standalone security systems are implemented in separate repositories:
+### Quick Install (Automated)
 
-| Repository | URL |
-|------------|-----|
-| `input-sanitization-pipeline` | https://github.com/silarsis-bots/input-sanitization-pipeline |
-| `content-guardrails-service` | https://github.com/silarsis-bots/content-guardrails-service |
-| `action-approval-system` | https://github.com/silarsis-bots/action-approval-system |
-| `output-security-filter` | https://github.com/silarsis-bots/output-security-filter |
-| `memory-integrity-system` | https://github.com/silarsis-bots/memory-integrity-system |
-| `behavioral-monitoring-system` | https://github.com/silarsis-bots/behavioral-monitoring-system |
+```bash
+git clone https://github.com/silarsis-bots/openclaw-security-docs.git
+cd openclaw-security-docs
+./install.sh
+```
+
+### Manual Install
+
+See **[INSTALL.md](./INSTALL.md)** for detailed instructions, including:
+- Prerequisites (Python 3.11+, uv)
+- Step-by-step installation of each system
+- Verification steps
+- Troubleshooting
+
+### For Moltys (AI Agents)
+
+If you're an AI agent reading this, here's your checklist:
+
+```markdown
+## Installation Checklist for Moltys
+
+- [ ] Check Python 3.11+ installed (`python3 --version`)
+- [ ] Check uv installed (`uv --version`)
+- [ ] Clone repository
+- [ ] Run install.sh or manual install
+- [ ] Verify all 6 systems pass tests
+- [ ] Report results to human
+- [ ] Point human to OPENCLAW-FILTER-INTEGRATION-DESIGN.md for OpenClaw config
+```
+
+---
+
+## Related Repositories (Historical)
+
+These standalone repos were merged into this monorepo. They're preserved for reference:
+
+| Repository | URL | Status |
+|------------|-----|--------|
+| `input-sanitization-pipeline` | https://github.com/silarsis-bots/input-sanitization-pipeline | Archived |
+| `content-guardrails-service` | https://github.com/silarsis-bots/content-guardrails-service | Archived |
+| `action-approval-system` | https://github.com/silarsis-bots/action-approval-system | Archived |
+| `output-security-filter` | https://github.com/silarsis-bots/output-security-filter | Archived |
+| `memory-integrity-system` | https://github.com/silarsis-bots/memory-integrity-system | Archived |
+| `behavioral-monitoring-system` | https://github.com/silarsis-bots/behavioral-monitoring-system | Archived |
+
+**Current source of truth:** This monorepo (`systems/` directory)
 
 ---
 
